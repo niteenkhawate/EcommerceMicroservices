@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Aspire/">
+    <Project Path="src/Aspire/AspireStarter/AspireStarter.ApiService/AspireStarter.ApiService.csproj" />
+    <Project Path="src/Aspire/AspireStarter/AspireStarter.AppHost/AspireStarter.AppHost.csproj" />
+     <Project Path="src/Aspire/AspireStarter/AspireStarter.ServiceDefaults/AspireStarter.ServiceDefaults.csproj" />
+	 <Project Path="src/Aspire/AspireStarter/AspireStarter.Web/AspireStarter.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/CatalogService/CatalogService.csproj" />
+    <Project Path="src/Services/IdentityService/IdentityService.csproj" />
+    
+  </Folder>
+  <Folder Name="/src/Web/">
+    <Project Path="src/Web/MVCApp/MVCApp.csproj" />
+    
+  </Folder>
+</Solution>
