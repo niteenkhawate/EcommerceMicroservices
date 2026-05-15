@@ -4,15 +4,6 @@ var postgres = builder.AddPostgres("postgres");
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
 
-var apiService = builder.AddProject<Projects.AspireStarter_ApiService>("apiservice")
-    .WithHttpHealthCheck("/health");
-
-builder.AddProject<Projects.AspireStarter_Web>("webfrontend")
-    .WithExternalHttpEndpoints()
-    .WithHttpHealthCheck("/health")
-    .WithReference(apiService)
-    .WaitFor(apiService);
-
 var identityService = builder.AddProject<Projects.IdentityService>("identityservice")
     .WithHttpHealthCheck("/health")
     .WithReference(identityDb)

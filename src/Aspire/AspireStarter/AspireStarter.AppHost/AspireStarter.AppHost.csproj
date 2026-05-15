@@ -17,8 +17,6 @@
     <ProjectReference Include="..\..\..\Services\CatalogService\CatalogService.csproj" />
     <ProjectReference Include="..\..\..\Services\IdentityService\IdentityService.csproj" />
     <ProjectReference Include="..\..\..\Web\MVCApp\MVCApp.csproj" />
-    <ProjectReference Include="..\AspireStarter.ApiService\AspireStarter.ApiService.csproj" />
-    <ProjectReference Include="..\AspireStarter.Web\AspireStarter.Web.csproj" />
   </ItemGroup>
 
 </Project>
