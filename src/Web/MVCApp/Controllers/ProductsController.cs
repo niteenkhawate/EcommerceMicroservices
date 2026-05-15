@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVCApp.Services;
 
 namespace MVCApp.Controllers;
 
+[Authorize]
 public class ProductsController : Controller
 {
     private readonly CatalogServiceClient _catalogServiceClient;

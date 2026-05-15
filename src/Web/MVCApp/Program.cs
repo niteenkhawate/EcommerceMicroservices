@@ -7,10 +7,30 @@ builder.AddServiceDefaults();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddTransient<JwtTokenHandler>();
+
 builder.Services.AddHttpClient<CatalogServiceClient>(client =>
 {
     client.BaseAddress = new Uri("https+http://catalogservice");
+})
+.AddHttpMessageHandler<JwtTokenHandler>();
+
+builder.Services.AddHttpClient<IdentityServiceClient>(client =>
+{
+    client.BaseAddress = new Uri("https+http://identityservice");
 });
+
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+
+builder.Services
+    .AddAuthentication("Cookies")
+    .AddCookie("Cookies", options =>
+    {
+        options.LoginPath = "/Account/Login";
+    });
 
 var app = builder.Build();
 
@@ -26,7 +46,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
+app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
