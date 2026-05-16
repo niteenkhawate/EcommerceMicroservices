@@ -10,6 +10,7 @@
   <Folder Name="/src/Services/">
     <Project Path="src/Services/CatalogService/CatalogService.csproj" />
     <Project Path="src/Services/IdentityService/IdentityService.csproj" />
+    <Project Path="src/Services/OrderService/OrderService.csproj" />
     
   </Folder>
   <Folder Name="/src/Web/">

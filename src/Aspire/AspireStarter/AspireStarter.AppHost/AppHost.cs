@@ -25,6 +25,12 @@ var catalogService = builder.AddProject<Projects.CatalogService>("catalogservice
     .WaitFor(catalogDb)
     .WaitFor(rabbitMq);
 
+var orderService = builder
+    .AddProject<Projects.OrderService>("orderservice")
+    .WithHttpHealthCheck("/health")
+    .WithReference(rabbitMq)
+    .WaitFor(rabbitMq);
+
 var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
@@ -32,7 +38,7 @@ var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithReference(identityService)
     .WaitFor(catalogService)
     .WaitFor(identityService);
-
+ 
 
 
 builder.Build().Run();

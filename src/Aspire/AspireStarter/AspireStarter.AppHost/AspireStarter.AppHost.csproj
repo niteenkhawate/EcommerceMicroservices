@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Services\CatalogService\CatalogService.csproj" />
     <ProjectReference Include="..\..\..\Services\IdentityService\IdentityService.csproj" />
+    <ProjectReference Include="..\..\..\Services\OrderService\OrderService.csproj" />
     <ProjectReference Include="..\..\..\Web\MVCApp\MVCApp.csproj" />
   </ItemGroup>
 

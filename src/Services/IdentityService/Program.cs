@@ -58,6 +58,11 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<AppIdentityDbContext>();
 
     dbContext.Database.Migrate();
+
+    var userManager = scope.ServiceProvider
+       .GetRequiredService<UserManager<ApplicationUser>>();
+
+    await IdentitySeeder.SeedAsync(userManager);
 }
 
 app.Run();
