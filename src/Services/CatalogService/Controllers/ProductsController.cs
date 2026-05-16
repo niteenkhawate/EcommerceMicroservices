@@ -1,10 +1,11 @@
-﻿using CatalogService.Data;
+﻿using CatalogService.Abstractions;
+using CatalogService.Data;
 using CatalogService.Entities;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 using CatalogService.Events;
 using CatalogService.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CatalogService.Controllers;
 
@@ -14,12 +15,14 @@ namespace CatalogService.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly CatalogDbContext _dbContext;
-    private readonly RabbitMQPublisher _publisher;
+    private readonly IEventBus _eventBus;
 
-    public ProductsController(CatalogDbContext dbContext, RabbitMQPublisher publisher)
+    public ProductsController(
+    CatalogDbContext dbContext,
+    IEventBus eventBus)
     {
         _dbContext = dbContext;
-        _publisher = publisher;
+        _eventBus = eventBus;
     }
 
     [HttpGet]
@@ -37,13 +40,13 @@ public class ProductsController : ControllerBase
 
         await _dbContext.SaveChangesAsync();
 
-        await _publisher.PublishProductCreatedAsync(
-    new ProductCreatedEvent
-    {
-        ProductId = product.Id,
-        Name = product.Name,
-        Price = product.Price
-    });
+        await _eventBus.PublishAsync(
+     new ProductCreatedEvent
+     {
+         ProductId = product.Id,
+         Name = product.Name,
+         Price = product.Price
+     });
 
         return Ok(product);
     }

@@ -1,6 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var postgres = builder.AddPostgres("postgres");
+var postgres = builder
+    .AddPostgres("postgres")
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
 
@@ -38,7 +42,12 @@ var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithReference(identityService)
     .WaitFor(catalogService)
     .WaitFor(identityService);
- 
+
+var apiGateway = builder
+   .AddProject<Projects.ApiGateway>("apigateway")
+   .WithReference(catalogService)
+   .WithReference(identityService)
+   .WithReference(orderService);
 
 
 builder.Build().Run();

@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Services\ApiGateway\ApiGateway.csproj" />
     <ProjectReference Include="..\..\..\Services\CatalogService\CatalogService.csproj" />
     <ProjectReference Include="..\..\..\Services\IdentityService\IdentityService.csproj" />
     <ProjectReference Include="..\..\..\Services\OrderService\OrderService.csproj" />

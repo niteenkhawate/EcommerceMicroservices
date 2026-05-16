@@ -1,9 +1,10 @@
+using CatalogService.Abstractions;
 using CatalogService.Data;
+using CatalogService.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using CatalogService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,7 +48,7 @@ builder.Services
             };
     });
 
-builder.Services.AddScoped<RabbitMQPublisher>();
+builder.Services.AddScoped<IEventBus, RabbitMQEventBus>();
 
 var app = builder.Build();
 

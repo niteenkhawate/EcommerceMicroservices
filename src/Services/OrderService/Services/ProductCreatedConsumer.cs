@@ -34,9 +34,22 @@ public class ProductCreatedConsumer : BackgroundService
         var channel =
             await connection.CreateChannelAsync();
 
+        var arguments = new Dictionary<string, object?>
+{
+    { "x-dead-letter-exchange", "" },
+    { "x-dead-letter-routing-key", "product-created-dlq" }
+};
+
         await channel.QueueDeclareAsync(
             queue: "product-created",
-            durable: false,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: arguments);
+
+        await channel.QueueDeclareAsync(
+            queue: "product-created-dlq",
+            durable: true,
             exclusive: false,
             autoDelete: false,
             arguments: null);
@@ -46,25 +59,40 @@ public class ProductCreatedConsumer : BackgroundService
 
         consumer.ReceivedAsync += async (sender, args) =>
         {
-            var body =
-                args.Body.ToArray();
+            try
+            {
+                var body = args.Body.ToArray();
 
-            var json =
-                Encoding.UTF8.GetString(body);
+                var json = Encoding.UTF8.GetString(body);
 
-            var product =
-                JsonSerializer.Deserialize<ProductCreatedEvent>(
-                    json);
+                var product = JsonSerializer.Deserialize<ProductCreatedEvent>(json);
 
-            Console.WriteLine(
-                $"Received Product: {product?.Name}");
+                Console.WriteLine(
+                    $"Received Product: {product?.Name}");
 
-            await Task.CompletedTask;
+                // Simulate processing work
+                await Task.Delay(1000);
+
+                // Success → acknowledge message
+                await channel.BasicAckAsync(
+                    deliveryTag: args.DeliveryTag,
+                    multiple: false);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error: {ex.Message}");
+
+                // Failure → return message to queue
+                await channel.BasicRejectAsync(
+                    deliveryTag: args.DeliveryTag,
+                    requeue: false);
+            }
         };
 
         await channel.BasicConsumeAsync(
             queue: "product-created",
-            autoAck: true,
+            autoAck: false,
             consumer: consumer);
 
         await Task.Delay(

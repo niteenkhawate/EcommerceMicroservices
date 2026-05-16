@@ -8,6 +8,7 @@
     
   </Folder>
   <Folder Name="/src/Services/">
+    <Project Path="src/Services/ApiGateway/ApiGateway.csproj" />
     <Project Path="src/Services/CatalogService/CatalogService.csproj" />
     <Project Path="src/Services/IdentityService/IdentityService.csproj" />
     <Project Path="src/Services/OrderService/OrderService.csproj" />
