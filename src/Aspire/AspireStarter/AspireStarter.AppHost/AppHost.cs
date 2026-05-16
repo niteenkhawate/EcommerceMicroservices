@@ -2,11 +2,12 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder
     .AddPostgres("postgres")
-    .WithDataVolume()
+    .WithDataVolume() 
     .WithLifetime(ContainerLifetime.Persistent);
 
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
+var inventoryDb = postgres.AddDatabase("inventorydb");
 
 var rabbitUser = builder.AddParameter("rabbit-user", "admin");
 var rabbitPassword = builder.AddParameter("rabbit-password", "admin123");
@@ -35,6 +36,14 @@ var orderService = builder
     .WithReference(rabbitMq)
     .WaitFor(rabbitMq);
 
+var inventoryService = builder
+    .AddProject<Projects.InventoryService>("inventoryservice")
+    .WithHttpHealthCheck("/health")
+    .WithReference(inventoryDb)
+    .WithReference(rabbitMq)
+    .WaitFor(inventoryDb)
+    .WaitFor(rabbitMq);
+
 var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
@@ -43,11 +52,16 @@ var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WaitFor(catalogService)
     .WaitFor(identityService);
 
+
+
 var apiGateway = builder
    .AddProject<Projects.ApiGateway>("apigateway")
    .WithReference(catalogService)
    .WithReference(identityService)
-   .WithReference(orderService);
+   .WithReference(orderService)
+   .WithReference(inventoryService);
+
+
 
 
 builder.Build().Run();

@@ -34,25 +34,21 @@ public class ProductCreatedConsumer : BackgroundService
         var channel =
             await connection.CreateChannelAsync();
 
-        var arguments = new Dictionary<string, object?>
-{
-    { "x-dead-letter-exchange", "" },
-    { "x-dead-letter-routing-key", "product-created-dlq" }
-};
+        await channel.ExchangeDeclareAsync(
+    exchange: "product-exchange",
+    type: ExchangeType.Fanout,
+    durable: true);
 
         await channel.QueueDeclareAsync(
-            queue: "product-created",
+            queue: "order-product-created",
             durable: true,
             exclusive: false,
-            autoDelete: false,
-            arguments: arguments);
+            autoDelete: false);
 
-        await channel.QueueDeclareAsync(
-            queue: "product-created-dlq",
-            durable: true,
-            exclusive: false,
-            autoDelete: false,
-            arguments: null);
+        await channel.QueueBindAsync(
+            queue: "order-product-created",
+            exchange: "product-exchange",
+            routingKey: "");
 
         var consumer =
             new AsyncEventingBasicConsumer(channel);
@@ -91,7 +87,7 @@ public class ProductCreatedConsumer : BackgroundService
         };
 
         await channel.BasicConsumeAsync(
-            queue: "product-created",
+            queue: "order-product-created",
             autoAck: false,
             consumer: consumer);
 

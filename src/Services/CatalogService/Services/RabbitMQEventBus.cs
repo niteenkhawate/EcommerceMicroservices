@@ -1,8 +1,7 @@
 ﻿using CatalogService.Abstractions;
-using CatalogService.Events;
 using RabbitMQ.Client;
 using System.Text;
-using System.Text.Json; 
+using System.Text.Json;
 
 namespace CatalogService.Services;
 
@@ -29,38 +28,27 @@ public class RabbitMQEventBus : IEventBus
         using var channel =
             await connection.CreateChannelAsync();
 
-        var arguments = new Dictionary<string, object?>
-{
-    { "x-dead-letter-exchange", "" },
-    { "x-dead-letter-routing-key", "product-created-dlq" }
-};
+        // Create exchange
+        await channel.ExchangeDeclareAsync(
+            exchange: "product-exchange",
+            type: ExchangeType.Fanout,
+            durable: true);
 
-        await channel.QueueDeclareAsync(
-            queue: "product-created",
-            durable: true,
-            exclusive: false,
-            autoDelete: false,
-            arguments: arguments);
+        var json =
+            JsonSerializer.Serialize(message);
 
-        await channel.QueueDeclareAsync(
-            queue: "product-created-dlq",
-            durable: true,
-            exclusive: false,
-            autoDelete: false,
-            arguments: null);
-
-        var json = JsonSerializer.Serialize(message);
-
-        var body = Encoding.UTF8.GetBytes(json);
+        var body =
+            Encoding.UTF8.GetBytes(json);
 
         var properties = new BasicProperties
         {
             Persistent = true
         };
 
+        // Publish to exchange
         await channel.BasicPublishAsync(
-            exchange: "",
-            routingKey: "product-created",
+            exchange: "product-exchange",
+            routingKey: "",
             mandatory: false,
             basicProperties: properties,
             body: body);
