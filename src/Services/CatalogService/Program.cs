@@ -1,8 +1,9 @@
 using CatalogService.Data;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.Text; 
+using System.Text;
+using CatalogService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +46,8 @@ builder.Services
                             builder.Configuration["Jwt:Key"]!))
             };
     });
+
+builder.Services.AddScoped<RabbitMQPublisher>();
 
 var app = builder.Build();
 

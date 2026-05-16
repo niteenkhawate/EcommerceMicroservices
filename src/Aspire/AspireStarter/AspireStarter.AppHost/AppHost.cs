@@ -1,8 +1,17 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var postgres = builder.AddPostgres("postgres").WithDataVolume().WithLifetime(ContainerLifetime.Persistent);
+var postgres = builder.AddPostgres("postgres");
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
+
+var rabbitUser = builder.AddParameter("rabbit-user", "admin");
+var rabbitPassword = builder.AddParameter("rabbit-password", "admin123");
+var rabbitMq = builder.AddRabbitMQ(
+        "rabbitmq",
+        rabbitUser,
+        rabbitPassword)
+    .WithManagementPlugin()
+    .WithLifetime(ContainerLifetime.Persistent);
 
 var identityService = builder.AddProject<Projects.IdentityService>("identityservice")
     .WithHttpHealthCheck("/health")
@@ -12,7 +21,9 @@ var identityService = builder.AddProject<Projects.IdentityService>("identityserv
 var catalogService = builder.AddProject<Projects.CatalogService>("catalogservice")
     .WithHttpHealthCheck("/health")
     .WithReference(catalogDb)
-    .WaitFor(catalogDb);
+    .WithReference(rabbitMq)
+    .WaitFor(catalogDb)
+    .WaitFor(rabbitMq);
 
 var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithExternalHttpEndpoints()
