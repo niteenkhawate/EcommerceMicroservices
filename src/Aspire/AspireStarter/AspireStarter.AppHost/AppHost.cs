@@ -8,6 +8,8 @@ var postgres = builder
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
 var inventoryDb = postgres.AddDatabase("inventorydb");
+var orderDb = postgres.AddDatabase("orderdb");
+
 
 var rabbitUser = builder.AddParameter("rabbit-user", "admin");
 var rabbitPassword = builder.AddParameter("rabbit-password", "admin123");
@@ -18,6 +20,8 @@ var rabbitMq = builder.AddRabbitMQ(
     .WithManagementPlugin()
     .WithLifetime(ContainerLifetime.Persistent);
 
+var redis = builder.AddRedis("redis");
+
 var identityService = builder.AddProject<Projects.IdentityService>("identityservice")
     .WithHttpHealthCheck("/health")
     .WithReference(identityDb)
@@ -27,14 +31,10 @@ var catalogService = builder.AddProject<Projects.CatalogService>("catalogservice
     .WithHttpHealthCheck("/health")
     .WithReference(catalogDb)
     .WithReference(rabbitMq)
+    .WithReference(redis)
     .WaitFor(catalogDb)
-    .WaitFor(rabbitMq);
-
-var orderService = builder
-    .AddProject<Projects.OrderService>("orderservice")
-    .WithHttpHealthCheck("/health")
-    .WithReference(rabbitMq)
-    .WaitFor(rabbitMq);
+    .WaitFor(rabbitMq)
+    .WaitFor(redis);
 
 var inventoryService = builder
     .AddProject<Projects.InventoryService>("inventoryservice")
@@ -43,6 +43,18 @@ var inventoryService = builder
     .WithReference(rabbitMq)
     .WaitFor(inventoryDb)
     .WaitFor(rabbitMq);
+
+var orderService = builder
+    .AddProject<Projects.OrderService>("orderservice")
+    .WithHttpHealthCheck("/health")
+    .WithReference(rabbitMq)
+    .WithReference(orderDb)
+     .WithReference(inventoryService)
+    .WaitFor(rabbitMq)
+    .WaitFor(orderDb)
+    .WaitFor(inventoryService);
+
+
 
 var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithExternalHttpEndpoints()
@@ -60,8 +72,6 @@ var apiGateway = builder
    .WithReference(identityService)
    .WithReference(orderService)
    .WithReference(inventoryService);
-
-
 
 
 builder.Build().Run();
