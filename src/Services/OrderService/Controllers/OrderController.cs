@@ -6,6 +6,7 @@ using OrderService.Data;
 using OrderService.Events;
 using OrderService.Models;
 using Polly.Timeout;
+using OrderService.Telemetry;
 
 namespace OrderService.Controllers;
 
@@ -17,15 +18,18 @@ public class OrderController : ControllerBase
     private readonly OrderDbContext _dbContext;
     private readonly IEventBus _eventBus;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILogger<OrderController> _logger;
 
     public OrderController(
         OrderDbContext dbContext,
         IEventBus eventBus,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ILogger<OrderController> logger)
     {
         _dbContext = dbContext;
         _eventBus = eventBus;
         _httpClientFactory = httpClientFactory;
+        _logger = logger;
     }
 
     [HttpPost]
@@ -34,6 +38,21 @@ public class OrderController : ControllerBase
     {
         try
         {
+            using var activity = DiagnosticsConfig.ActivitySource
+                                .StartActivity("CreateOrder");
+
+            activity?.SetTag(
+                "product.id",
+                request.ProductId);
+
+            activity?.SetTag(
+                "order.quantity",
+                request.Quantity);
+
+            activity?.SetTag(
+                "service.name",
+                "OrderService");
+
             var client = _httpClientFactory
                 .CreateClient("inventory");
 

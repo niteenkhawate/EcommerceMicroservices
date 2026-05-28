@@ -5,6 +5,8 @@ var postgres = builder
     .WithDataVolume() 
     .WithLifetime(ContainerLifetime.Persistent);
 
+var seq = builder.AddSeq("seq");
+
 var catalogDb = postgres.AddDatabase("catalogdb");
 var identityDb = postgres.AddDatabase("identitydb");
 var inventoryDb = postgres.AddDatabase("inventorydb");
@@ -25,6 +27,7 @@ var redis = builder.AddRedis("redis");
 var identityService = builder.AddProject<Projects.IdentityService>("identityservice")
     .WithHttpHealthCheck("/health")
     .WithReference(identityDb)
+    .WithReference(seq)
     .WaitFor(identityDb);
 
 var catalogService = builder.AddProject<Projects.CatalogService>("catalogservice")
@@ -32,6 +35,7 @@ var catalogService = builder.AddProject<Projects.CatalogService>("catalogservice
     .WithReference(catalogDb)
     .WithReference(rabbitMq)
     .WithReference(redis)
+    .WithReference(seq)
     .WaitFor(catalogDb)
     .WaitFor(rabbitMq)
     .WaitFor(redis);
@@ -41,6 +45,7 @@ var inventoryService = builder
     .WithHttpHealthCheck("/health")
     .WithReference(inventoryDb)
     .WithReference(rabbitMq)
+    .WithReference(seq)
     .WaitFor(inventoryDb)
     .WaitFor(rabbitMq);
 
@@ -50,6 +55,7 @@ var orderService = builder
     .WithReference(rabbitMq)
     .WithReference(orderDb)
      .WithReference(inventoryService)
+     .WithReference(seq)
     .WaitFor(rabbitMq)
     .WaitFor(orderDb)
     .WaitFor(inventoryService);
@@ -61,6 +67,7 @@ var mvcAPP = builder.AddProject<Projects.MVCApp>("mvcapp")
     .WithHttpHealthCheck("/health")
     .WithReference(catalogService)
     .WithReference(identityService)
+    .WithReference(seq)
     .WaitFor(catalogService)
     .WaitFor(identityService);
 
@@ -71,7 +78,8 @@ var apiGateway = builder
    .WithReference(catalogService)
    .WithReference(identityService)
    .WithReference(orderService)
-   .WithReference(inventoryService);
+   .WithReference(inventoryService)
+   .WithReference(seq);
 
 
 builder.Build().Run();

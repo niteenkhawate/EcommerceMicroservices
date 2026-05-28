@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using OrderService.Abstractions;
 using OrderService.Data;
 using OrderService.Services;
+using Serilog;
 using System.Text;
-using OrderService.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +57,16 @@ builder.Services.AddScoped<
     RabbitMQEventBus>(); 
 
 builder.Services.AddHostedService<ProductCreatedConsumer>();
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.Seq(
+        builder.Configuration
+            .GetConnectionString("seq")!)
+    .Enrich.FromLogContext()
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 var app = builder.Build();
 

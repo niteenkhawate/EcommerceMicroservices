@@ -1,8 +1,9 @@
 using InventoryService.Data;
 using InventoryService.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Serilog;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +48,16 @@ builder.Services
 
 builder.Services.AddHostedService<OrderCreatedConsumer>();
 builder.Services.AddHostedService<ProductCreatedConsumer>();
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.Seq(
+        builder.Configuration
+            .GetConnectionString("seq")!)
+    .Enrich.FromLogContext()
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 var app = builder.Build();
 
